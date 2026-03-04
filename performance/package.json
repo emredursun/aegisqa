@@ -1,0 +1,21 @@
+{
+  "name": "@aegisqa/performance",
+  "version": "0.1.0",
+  "description": "Performance & Load Testing for AegisQA (k6-based)",
+  "private": true,
+  "scripts": {
+    "test:smoke": "k6 run --config ./config/smoke.json ./src/scenarios/api-load.js",
+    "test:load": "k6 run --config ./config/load.json ./src/scenarios/api-load.js",
+    "test:stress": "k6 run --config ./config/stress.json ./src/scenarios/api-load.js",
+    "test:spike": "k6 run --config ./config/spike.json ./src/scenarios/api-load.js",
+    "test:soak": "k6 run --config ./config/soak.json ./src/scenarios/api-load.js",
+    "test:browser": "k6 run ./src/scenarios/browser-load.js",
+    "report": "echo 'View results at: ./reports/'"
+  },
+  "devDependencies": {
+    "@types/k6": "^0.52.0"
+  },
+  "engines": {
+    "k6": ">=0.50.0"
+  }
+}

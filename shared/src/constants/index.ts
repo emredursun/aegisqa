@@ -7,85 +7,60 @@
 /**
  * ParaBank test user credentials
  */
-export const TEST_USERS = {
-  JOHN: {
-    username: 'john',
-    password: 'demo',
-    firstName: 'John',
-    lastName: 'Smith',
-  },
-  ADMIN: {
-    username: 'admin',
-    password: 'admin',
-  },
+export const TEST_USER = {
+  username: 'john',
+  password: 'demo',
+  firstName: 'John',
+  lastName: 'Smith',
 } as const;
 
 /**
- * ParaBank API endpoints
- */
-export const API_ENDPOINTS = {
-  // Authentication
-  LOGIN: '/login/{username}/{password}',
-  
-  // Customers
-  CUSTOMERS: '/customers',
-  CUSTOMER_BY_ID: '/customers/{customerId}',
-  CUSTOMER_ACCOUNTS: '/customers/{customerId}/accounts',
-  
-  // Accounts
-  ACCOUNTS: '/accounts',
-  ACCOUNT_BY_ID: '/accounts/{accountId}',
-  ACCOUNT_TRANSACTIONS: '/accounts/{accountId}/transactions',
-  CREATE_ACCOUNT: '/createAccount',
-  
-  // Transactions
-  TRANSACTIONS: '/transactions',
-  TRANSACTION_BY_ID: '/transactions/{transactionId}',
-  TRANSFER: '/transfer',
-  
-  // Loans
-  REQUEST_LOAN: '/requestLoan',
-} as const;
-
-/**
- * ParaBank UI routes
- */
-export const UI_ROUTES = {
-  HOME: '/',
-  LOGIN: '/index.htm',
-  REGISTER: '/register.htm',
-  ACCOUNTS_OVERVIEW: '/overview.htm',
-  OPEN_ACCOUNT: '/openaccount.htm',
-  TRANSFER_FUNDS: '/transfer.htm',
-  BILL_PAY: '/billpay.htm',
-  FIND_TRANSACTIONS: '/findtrans.htm',
-  UPDATE_PROFILE: '/updateprofile.htm',
-  REQUEST_LOAN: '/requestloan.htm',
-  LOGOUT: '/logout.htm',
-} as const;
-
-/**
- * Account types in ParaBank
+ * ParaBank account types
  */
 export const ACCOUNT_TYPES = {
-  CHECKING: 'CHECKING',
-  SAVINGS: 'SAVINGS',
+  CHECKING: 0,
+  SAVINGS: 1,
+  LOAN: 2,
 } as const;
 
 /**
- * Transaction types
+ * API endpoint paths (relative to base URL)
  */
-export const TRANSACTION_TYPES = {
-  CREDIT: 'Credit',
-  DEBIT: 'Debit',
+export const API_ENDPOINTS = {
+  LOGIN: '/bank/login',
+  LOGOUT: '/bank/logout',
+  CUSTOMERS: '/bank/customers',
+  ACCOUNTS: '/bank/accounts',
+  TRANSACTIONS: '/bank/transactions',
+  TRANSFER: '/bank/transfer',
+  BILL_PAY: '/bank/billpay',
+  CREATE_ACCOUNT: '/bank/createAccount',
+  REQUEST_LOAN: '/bank/requestLoan',
 } as const;
 
 /**
- * HTTP status codes
+ * UI route paths (relative to base URL)
+ */
+export const UI_ROUTES = {
+  HOME: '/parabank/index.htm',
+  LOGIN: '/parabank/index.htm',
+  REGISTER: '/parabank/register.htm',
+  ACCOUNTS_OVERVIEW: '/parabank/overview.htm',
+  OPEN_ACCOUNT: '/parabank/openaccount.htm',
+  TRANSFER_FUNDS: '/parabank/transfer.htm',
+  BILL_PAY: '/parabank/billpay.htm',
+  FIND_TRANSACTIONS: '/parabank/findtrans.htm',
+  UPDATE_PROFILE: '/parabank/updateprofile.htm',
+  REQUEST_LOAN: '/parabank/requestloan.htm',
+} as const;
+
+/**
+ * HTTP status codes for assertions
  */
 export const HTTP_STATUS = {
   OK: 200,
   CREATED: 201,
+  NO_CONTENT: 204,
   BAD_REQUEST: 400,
   UNAUTHORIZED: 401,
   FORBIDDEN: 403,
@@ -93,12 +68,5 @@ export const HTTP_STATUS = {
   INTERNAL_SERVER_ERROR: 500,
 } as const;
 
-/**
- * Test timeouts (in milliseconds)
- */
-export const TIMEOUTS = {
-  SHORT: 5000,
-  MEDIUM: 15000,
-  LONG: 30000,
-  VERY_LONG: 60000,
-} as const;
+// Re-export timeout constants
+export { Timeouts, NAVIGATION, ELEMENT, API, DATABASE, TEST_RUNNER, RETRY, PERFORMANCE } from './timeouts';

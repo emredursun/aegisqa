@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://aegisqa.com/schemas/accounts-list-schema.json",
+  "$comment": "Schema version 1.0.0 | Source: ParaBank REST API (GET /bank/customers/{id}/accounts) | Content-Type: application/json | Last validated: 2026-03-03 | Maintainer: @qa-team",
+  "title": "Accounts List Schema",
+  "description": "JSON Schema for ParaBank Customer Accounts list response. Returns an array of account objects.",
+  "type": "array",
+  "minItems": 0,
+  "items": {
+    "$ref": "account-schema.json"
+  }
+}

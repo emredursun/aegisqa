@@ -11,6 +11,10 @@
     "test:chrome": "playwright test --project=chromium",
     "test:firefox": "playwright test --project=firefox",
     "test:webkit": "playwright test --project=webkit",
+    "test:visual": "playwright test --project=visual-regression",
+    "test:visual:update": "playwright test --project=visual-regression --update-snapshots",
+    "test:a11y": "playwright test --project=accessibility",
+    "test:security": "playwright test src/tests/security.spec.ts",
     "report": "playwright show-report",
     "allure:generate": "allure generate ./allure-results -o ./allure-report --clean",
     "allure:serve": "allure serve ./allure-results"
@@ -19,6 +23,7 @@
     "@aegisqa/shared": "*"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.10.0",
     "@playwright/test": "^1.41.0",
     "@types/node": "^20.11.0",
     "allure-playwright": "^2.15.0",

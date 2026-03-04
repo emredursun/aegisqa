@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://aegisqa.com/schemas/transaction-schema.json",
+  "$comment": "Schema version 1.0.0 | Source: ParaBank REST API (GET /bank/accounts/{id}/transactions) | Content-Type: application/json | Last validated: 2026-03-03 | Maintainer: @qa-team",
+  "title": "Transaction Schema",
+  "description": "JSON Schema for ParaBank Transaction response. Validated via content negotiation (Accept: application/json).",
+  "type": "object",
+  "required": ["id", "accountId", "type", "amount"],
+  "additionalProperties": true,
+  "properties": {
+    "id": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Unique transaction identifier"
+    },
+    "accountId": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Associated account ID"
+    },
+    "type": {
+      "type": "string",
+      "enum": ["Credit", "Debit"],
+      "description": "Transaction type"
+    },
+    "date": {
+      "type": "string",
+      "description": "Transaction date (ISO or epoch format)"
+    },
+    "amount": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Transaction amount"
+    },
+    "description": {
+      "type": "string",
+      "description": "Transaction description / memo"
+    }
+  }
+}

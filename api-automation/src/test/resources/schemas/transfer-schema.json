@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://aegisqa.com/schemas/transfer-schema.json",
+  "$comment": "Schema version 1.0.0 | Source: ParaBank REST API (POST /bank/transfer) | Content-Type: application/json | Last validated: 2026-03-03 | Maintainer: @qa-team",
+  "title": "Transfer Response Schema",
+  "description": "JSON Schema for ParaBank Fund Transfer response. Validated via content negotiation (Accept: application/json).",
+  "type": "object",
+  "required": ["amount", "fromAccountId", "toAccountId"],
+  "additionalProperties": true,
+  "properties": {
+    "amount": {
+      "type": "number",
+      "minimum": 0.01,
+      "description": "Transfer amount"
+    },
+    "fromAccountId": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Source account ID"
+    },
+    "toAccountId": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Destination account ID"
+    }
+  }
+}

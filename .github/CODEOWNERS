@@ -1,0 +1,36 @@
+# ============================================================
+# AegisQA — CODEOWNERS
+# ============================================================
+# These owners will be automatically requested for review
+# when someone opens a pull request that modifies code they own.
+#
+# See: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+# ============================================================
+
+# ── Global Default ───────────────────────────────────────────
+# Fallback: QA Lead reviews everything not covered below
+*                                   @qa-lead
+
+# ── CI/CD & Infrastructure ──────────────────────────────────
+.github/                            @qa-lead @devops-lead
+docker-compose.yml                  @qa-lead @devops-lead
+.env.example                        @qa-lead
+
+# ── UI Automation (Playwright/TypeScript) ────────────────────
+ui-automation/                      @qa-lead @ui-automation-team
+
+# ── API Automation (REST Assured/Java) ───────────────────────
+api-automation/                     @qa-lead @api-automation-team
+
+# ── Database Automation ─────────────────────────────────────
+db-automation/                      @qa-lead @db-team
+
+# ── Shared Utilities & Config ───────────────────────────────
+shared/                             @qa-lead
+shared/src/config/                  @qa-lead @devops-lead
+shared/src/fixtures/                @qa-lead @ui-automation-team @api-automation-team
+
+# ── Documentation ────────────────────────────────────────────
+docs/                               @qa-lead
+README.md                           @qa-lead
+*.md                                @qa-lead

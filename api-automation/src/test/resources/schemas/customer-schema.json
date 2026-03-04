@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://aegisqa.com/schemas/customer-schema.json",
+  "$comment": "Schema version 1.0.0 | Source: ParaBank REST API (GET /bank/customers/{id}) | Content-Type: application/json | Last validated: 2026-03-03 | Maintainer: @qa-team",
+  "title": "Customer Schema",
+  "description": "JSON Schema for ParaBank Customer response. Validated via content negotiation (Accept: application/json).",
+  "type": "object",
+  "required": ["id", "firstName", "lastName"],
+  "additionalProperties": true,
+  "properties": {
+    "id": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Unique customer identifier"
+    },
+    "firstName": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Customer first name"
+    },
+    "lastName": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Customer last name"
+    },
+    "address": {
+      "type": "object",
+      "description": "Customer mailing address",
+      "properties": {
+        "street": { "type": "string" },
+        "city": { "type": "string" },
+        "state": { "type": "string" },
+        "zipCode": { "type": "string" }
+      }
+    },
+    "phoneNumber": {
+      "type": "string",
+      "description": "Customer phone number"
+    },
+    "ssn": {
+      "type": "string",
+      "description": "Social Security Number"
+    }
+  }
+}

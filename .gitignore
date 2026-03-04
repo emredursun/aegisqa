@@ -1,51 +1,101 @@
-# Dependencies
+# ============================================================
+# AegisQA - .gitignore
+# ============================================================
+
+# ── Node.js ──────────────────────────────────────────────────
 node_modules/
-.pnpm-store/
-
-# Build outputs
-dist/
-build/
-target/
-*.class
-*.jar
-
-# IDE
-.idea/
-*.iml
-.vscode/
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
-
-# Environment
-.env
-.env.local
-.env.*.local
-*.env
-
-# Logs
-logs/
-*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+.npm/
+.yarn/
 
-# Test outputs
+# ── Build Output ─────────────────────────────────────────────
+dist/
+build/
+*.js.map
+
+# ── Java / Maven ─────────────────────────────────────────────
+target/
+*.class
+*.jar
+*.war
+*.ear
+.mvn/repository/
+
+# ── IDE ──────────────────────────────────────────────────────
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# ── Environment & Secrets ───────────────────────────────────
+# SECURITY: Never commit actual .env files
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# ── Test Results & Reports ───────────────────────────────────
 test-results/
-playwright-report/
+reports/
 allure-results/
 allure-report/
-reports/
+surefire-reports/
+screenshots/
 
-# OS
+# ── Playwright ───────────────────────────────────────────────
+playwright-report/
+playwright/.cache/
+blob-report/
+test-results/
+**/test-results/
+**/playwright-report/
+**/blob-report/
+**/playwright/.cache/
+# Playwright state files (auth, storage)
+**/storageState.json
+**/auth.json
+
+# ── Visual Regression ───────────────────────────────────────
+# Baseline screenshots ARE committed (they're the reference)
+# Diff/actual screenshots are NOT committed
+**/test-results/**/*-diff.png
+**/test-results/**/*-actual.png
+
+# ── Performance Testing ─────────────────────────────────────
+performance/reports/
+performance/output/
+
+# ── AI Engine ────────────────────────────────────────────────
+ai-engine/output/
+ai-engine/dist/
+
+# ── OS Files ─────────────────────────────────────────────────
 .DS_Store
 Thumbs.db
+ehthumbs.db
+Desktop.ini
 
-# Playwright
-/playwright/.cache/
+# ── Logs ─────────────────────────────────────────────────────
+*.log
+logs/
 
-# Coverage
+# ── Coverage ─────────────────────────────────────────────────
 coverage/
+*.lcov
 .nyc_output/
+
+# ── Docker ───────────────────────────────────────────────────
+docker-compose.override.yml
+
+# ── Misc ─────────────────────────────────────────────────────
+*.tmp
+*.temp
+*.bak
+*.orig

@@ -1,0 +1,23 @@
+{
+  "name": "@aegisqa/db-automation",
+  "version": "0.1.0",
+  "description": "Database Test Automation for AegisQA",
+  "main": "dist/index.js",
+  "scripts": {
+    "test": "npx playwright test",
+    "test:schema": "npx playwright test schema-validation",
+    "test:crud": "npx playwright test crud-operations",
+    "test:integrity": "npx playwright test data-integrity",
+    "test:report": "npx playwright show-report"
+  },
+  "dependencies": {
+    "pg": "^8.12.0",
+    "dotenv": "^16.4.5"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.45.0",
+    "@types/pg": "^8.11.6",
+    "allure-playwright": "^3.0.0",
+    "typescript": "^5.5.0"
+  }
+}

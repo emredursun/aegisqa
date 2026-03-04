@@ -7,6 +7,10 @@ import io.github.cdimascio.dotenv.Dotenv;
  * 
  * Centralized configuration management for API tests.
  * Loads values from environment variables and .env file.
+ * 
+ * <p><strong>SECURITY:</strong> Sensitive values (DB_PASSWORD) must be provided
+ * via environment variables or {@code .env} file. No credential defaults are hardcoded.
+ * See {@code .env.example} for the full list of required variables.</p>
  */
 public class ConfigManager {
     
@@ -28,7 +32,8 @@ public class ConfigManager {
     }
     
     /**
-     * Get environment variable with fallback
+     * Get environment variable with fallback.
+     * For non-sensitive configuration only.
      */
     public String get(String key, String defaultValue) {
         String value = dotenv.get(key);
@@ -36,17 +41,38 @@ public class ConfigManager {
     }
     
     /**
-     * Get required environment variable
+     * Get required environment variable (no default).
+     * Throws if not set.
      */
     public String get(String key) {
         String value = dotenv.get(key);
-        if (value == null) {
-            throw new IllegalStateException("Missing required config: " + key);
+        if (value == null || value.isBlank()) {
+            throw new IllegalStateException(
+                    "Missing required config: " + key + 
+                    ". Set it via environment variable or .env file. See .env.example for reference.");
         }
         return value;
     }
     
-    // Convenience methods
+    /**
+     * Get a sensitive/secret configuration value.
+     * Always throws if not set — prevents accidental credential leaks.
+     * 
+     * @param key the environment variable name
+     * @return the secret value
+     * @throws IllegalStateException if the secret is not configured
+     */
+    public String getSecret(String key) {
+        String value = dotenv.get(key);
+        if (value == null || value.isBlank()) {
+            throw new IllegalStateException(
+                    "Missing required secret: " + key + 
+                    ". Set it via environment variable or .env file. Never hardcode secrets.");
+        }
+        return value;
+    }
+    
+    // ── Convenience Methods ──────────────────────────────────
     
     public String getParaBankApiUrl() {
         return get("PARABANK_API_URL", "http://localhost:8080/parabank/services");
@@ -72,8 +98,11 @@ public class ConfigManager {
         return get("DB_USER", "aegisqa");
     }
     
+    /**
+     * SECURITY: No default value — password must come from environment.
+     */
     public String getDbPassword() {
-        return get("DB_PASSWORD", "aegisqa_pass");
+        return getSecret("DB_PASSWORD");
     }
     
     public String getDbConnectionString() {

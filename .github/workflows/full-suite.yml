@@ -1,0 +1,98 @@
+name: 🚀 Full Test Suite
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Run nightly at 2:00 AM UTC
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+# Cancel in-progress runs for the same branch
+concurrency:
+  group: full-suite-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # ── Application URLs ───────────────────────────────────────
+  PARABANK_URL: ${{ secrets.PARABANK_URL || 'http://localhost:8080/parabank' }}
+  PARABANK_API_URL: ${{ secrets.PARABANK_API_URL || 'http://localhost:8080/parabank/services' }}
+  # ── Database ────────────────────────────────────────────────
+  DB_HOST: ${{ secrets.DB_HOST || 'localhost' }}
+  DB_PORT: ${{ secrets.DB_PORT || '5432' }}
+  DB_NAME: ${{ secrets.DB_NAME || 'aegisqa_test' }}
+  DB_USER: ${{ secrets.DB_USER || 'aegisqa' }}
+  DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+  # ── Test Configuration ─────────────────────────────────────
+  NODE_ENV: ci
+  HEADLESS: 'true'
+  TEST_TIMEOUT: '60000'
+
+jobs:
+  # ── Pre-flight ─────────────────────────────────────────────
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      parabank-healthy: ${{ steps.healthcheck.outputs.healthy }}
+    steps:
+      - name: 🔑 Validate required secrets
+        run: |
+          if [ -z "${{ secrets.DB_PASSWORD }}" ]; then
+            echo "::error::DB_PASSWORD secret is required but not set"
+            exit 1
+          fi
+
+      - name: 🏥 Health-check — ParaBank
+        id: healthcheck
+        run: |
+          MAX_RETRIES=5
+          RETRY_DELAY=15
+          for i in $(seq 1 $MAX_RETRIES); do
+            HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "$PARABANK_URL" --connect-timeout 10 || echo "000")
+            if [ "$HTTP_CODE" -ge 200 ] && [ "$HTTP_CODE" -lt 400 ]; then
+              echo "✅ ParaBank is healthy (HTTP $HTTP_CODE)"
+              echo "healthy=true" >> $GITHUB_OUTPUT
+              exit 0
+            fi
+            echo "⏳ Attempt $i/$MAX_RETRIES — HTTP $HTTP_CODE. Retrying in ${RETRY_DELAY}s..."
+            sleep $RETRY_DELAY
+          done
+          echo "::error::ParaBank is not reachable at $PARABANK_URL"
+          echo "healthy=false" >> $GITHUB_OUTPUT
+          exit 1
+
+  # ── API Tests ──────────────────────────────────────────────
+  api-tests:
+    needs: preflight
+    uses: ./.github/workflows/api-tests.yml
+    secrets: inherit
+
+  # ── UI Tests ───────────────────────────────────────────────
+  ui-tests:
+    needs: preflight
+    uses: ./.github/workflows/ui-tests.yml
+    secrets: inherit
+
+  # ── Summary ────────────────────────────────────────────────
+  summary:
+    needs: [api-tests, ui-tests]
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - name: 📊 Test Suite Summary
+        run: |
+          echo "## 🚀 Full Test Suite Results" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Suite | Status |" >> $GITHUB_STEP_SUMMARY
+          echo "|-------|--------|" >> $GITHUB_STEP_SUMMARY
+          echo "| API Tests | ${{ needs.api-tests.result == 'success' && '✅ Passed' || '❌ Failed' }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| UI Tests  | ${{ needs.ui-tests.result == 'success' && '✅ Passed' || '❌ Failed' }} |" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Triggered by:** ${{ github.event_name }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Branch:** ${{ github.ref_name }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Commit:** ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
+
+      - name: ❌ Fail if any suite failed
+        if: needs.api-tests.result == 'failure' || needs.ui-tests.result == 'failure'
+        run: exit 1
