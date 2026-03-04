@@ -10,16 +10,17 @@
     "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
-    "declaration": true,
-    "sourceMap": true,
     "resolveJsonModule": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
     "baseUrl": ".",
     "paths": {
+      "@shared/*": ["../shared/src/*"],
       "@pages/*": ["./src/pages/*"],
-      "@fixtures/*": ["./src/fixtures/*"],
-      "@utils/*": ["./src/utils/*"]
+      "@fixtures/*": ["./src/fixtures/*"]
     }
   },
-  "include": ["src/**/*", "playwright.config.ts"],
-  "exclude": ["node_modules", "dist", "test-results", "allure-results"]
+  "include": ["src/**/*.ts"],
+  "exclude": ["node_modules", "dist", "test-results"]
 }
