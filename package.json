@@ -10,12 +10,31 @@
     "shared"
   ],
   "scripts": {
+    "setup": "node scripts/setup-check.js",
     "test:ui": "npm run test --workspace=ui-automation",
+    "test:ui:headed": "npm run test:headed --workspace=ui-automation",
+    "test:ui:chrome": "npm run test:chrome --workspace=ui-automation",
+    "test:ui:security": "npm run test:security --workspace=ui-automation",
+    "test:visual": "npm run test:visual --workspace=ui-automation",
+    "test:visual:update": "npm run test:visual:update --workspace=ui-automation",
+    "test:a11y": "npm run test:a11y --workspace=ui-automation",
     "test:db": "npm run test --workspace=db-automation",
+    "test:db:schema": "npm run test:schema --workspace=db-automation",
+    "test:db:crud": "npm run test:crud --workspace=db-automation",
+    "test:db:integrity": "npm run test:integrity --workspace=db-automation",
+    "test:perf:smoke": "cd performance && npm run test:smoke",
+    "test:perf:load": "cd performance && npm run test:load",
+    "test:perf:stress": "cd performance && npm run test:stress",
     "ai:generate": "npm run generate --workspace=ai-engine",
+    "ai:analyze": "npm run analyze --workspace=ai-engine",
+    "build:shared": "npm run build --workspace=shared",
     "docker:up": "docker-compose up -d",
     "docker:down": "docker-compose down",
-    "report": "allure serve reports/allure-results"
+    "docker:logs": "docker-compose logs -f",
+    "docker:health": "node scripts/health-check.js",
+    "report": "allure serve reports/allure-results",
+    "clean": "node scripts/clean.js",
+    "verify": "node scripts/verify-setup.js"
   },
   "keywords": [
     "test-automation",
@@ -23,7 +42,11 @@
     "rest-assured",
     "ai",
     "gemini",
-    "allure"
+    "allure",
+    "k6",
+    "performance",
+    "security",
+    "accessibility"
   ],
   "author": "Emre Dursun <info.emredursun@gmail.com>",
   "license": "MIT",
