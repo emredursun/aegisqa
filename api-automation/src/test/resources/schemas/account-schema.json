@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://aegisqa.com/schemas/account-schema.json",
+  "$comment": "Schema version 1.0.0 | Source: ParaBank REST API (GET /bank/accounts/{id}) | Content-Type: application/json | Last validated: 2026-03-03 | Maintainer: @qa-team",
+  "title": "Account Schema",
+  "description": "JSON Schema for ParaBank Account response. Validated via content negotiation (Accept: application/json).",
+  "type": "object",
+  "required": ["id", "customerId", "type", "balance"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Unique account identifier"
+    },
+    "customerId": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Owner customer ID"
+    },
+    "type": {
+      "type": "string",
+      "enum": ["CHECKING", "SAVINGS"],
+      "description": "Account type"
+    },
+    "balance": {
+      "type": "number",
+      "description": "Current account balance"
+    }
+  }
+}

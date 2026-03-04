@@ -5,21 +5,77 @@
         <listener class-name="io.qameta.allure.testng.AllureTestNg"/>
     </listeners>
 
-    <test name="Authentication API Tests">
+    <!-- ═══════════════════════════════════════════════════════════
+         CORE FUNCTIONAL TESTS
+         These tests validate the primary ParaBank API functionality.
+         Run on every PR and commit.
+         ═══════════════════════════════════════════════════════════ -->
+    <test name="Authentication Tests">
         <classes>
             <class name="com.aegisqa.tests.AuthenticationApiTest"/>
         </classes>
     </test>
 
-    <test name="Account API Tests">
+    <test name="Account Tests">
         <classes>
             <class name="com.aegisqa.tests.AccountApiTest"/>
         </classes>
     </test>
 
-    <test name="Transfer API Tests">
+    <test name="Transfer Tests">
         <classes>
             <class name="com.aegisqa.tests.TransferApiTest"/>
+        </classes>
+    </test>
+
+    <test name="Customer Tests">
+        <classes>
+            <class name="com.aegisqa.tests.CustomerApiTest"/>
+        </classes>
+    </test>
+
+    <test name="Bill Pay Tests">
+        <classes>
+            <class name="com.aegisqa.tests.BillPayApiTest"/>
+        </classes>
+    </test>
+
+    <test name="Loan Tests">
+        <classes>
+            <class name="com.aegisqa.tests.LoanApiTest"/>
+        </classes>
+    </test>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         SECURITY TESTS
+         OWASP Top 10 validation: SQL Injection, XSS, IDOR, etc.
+         Run on every PR and nightly.
+         ═══════════════════════════════════════════════════════════ -->
+    <test name="Security Tests">
+        <groups>
+            <run>
+                <include name="security"/>
+            </run>
+        </groups>
+        <classes>
+            <class name="com.aegisqa.tests.SecurityApiTest"/>
+        </classes>
+    </test>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         SCHEMA CONTRACT VALIDATION
+         Detects schema drift between JSON schemas and live API.
+         Run nightly or after ParaBank version upgrades.
+         Can also be triggered independently: mvn test -Dgroups=schema-sync
+         ═══════════════════════════════════════════════════════════ -->
+    <test name="Schema Sync Validation">
+        <groups>
+            <run>
+                <include name="schema-sync"/>
+            </run>
+        </groups>
+        <classes>
+            <class name="com.aegisqa.tests.SchemaSyncValidationTest"/>
         </classes>
     </test>
 
