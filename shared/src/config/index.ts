@@ -3,6 +3,10 @@
  * 
  * Centralized configuration management with environment-based loading
  * and type-safe access to all configuration values.
+ * 
+ * SECURITY: Sensitive values (DB_PASSWORD, API keys) must be provided
+ * via environment variables or `.env` file. No defaults are hardcoded.
+ * See `.env.example` for the full list of required variables.
  */
 
 import * as dotenv from 'dotenv';
@@ -69,7 +73,8 @@ export interface Config {
 }
 
 /**
- * Get environment variable with optional default
+ * Get environment variable with optional default.
+ * Throws if required and not set.
  */
 function getEnv(key: string, defaultValue?: string): string {
   const value = process.env[key];
@@ -77,7 +82,25 @@ function getEnv(key: string, defaultValue?: string): string {
     if (defaultValue !== undefined) {
       return defaultValue;
     }
-    throw new Error(`Missing required environment variable: ${key}`);
+    throw new Error(
+      `Missing required environment variable: ${key}. ` +
+      `Please set it in your .env file or environment. See .env.example for reference.`
+    );
+  }
+  return value;
+}
+
+/**
+ * Get a sensitive environment variable (no default allowed).
+ * Always throws if not set — prevents accidental credential leaks.
+ */
+function getSecretEnv(key: string): string {
+  const value = process.env[key];
+  if (!value) {
+    throw new Error(
+      `Missing required secret: ${key}. ` +
+      `Set it via environment variable or .env file. Never hardcode secrets.`
+    );
   }
   return value;
 }
@@ -109,14 +132,19 @@ function getEnvBoolean(key: string, defaultValue: boolean): boolean {
 }
 
 /**
- * Build and export configuration
+ * Build and export configuration.
+ * 
+ * Sensitive values (DB_PASSWORD) are required via environment.
+ * Non-sensitive values have safe development defaults.
  */
 export function loadConfig(): Config {
   const dbHost = getEnv('DB_HOST', 'localhost');
   const dbPort = getEnvNumber('DB_PORT', 5432);
   const dbName = getEnv('DB_NAME', 'aegisqa_test');
   const dbUser = getEnv('DB_USER', 'aegisqa');
-  const dbPassword = getEnv('DB_PASSWORD', 'aegisqa_pass');
+
+  // SECURITY: Password must come from environment — never hardcoded
+  const dbPassword = getSecretEnv('DB_PASSWORD');
 
   return {
     env: getEnv('NODE_ENV', 'development') as Environment,
