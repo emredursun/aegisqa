@@ -1,0 +1,119 @@
+name: 🧪 UI Tests (Playwright)
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'ui-automation/**'
+      - 'shared/**'
+      - '.github/workflows/ui-tests.yml'
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - 'ui-automation/**'
+      - 'shared/**'
+  workflow_dispatch:
+
+# Cancel in-progress runs for the same branch
+concurrency:
+  group: ui-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # ── Application URLs ───────────────────────────────────────
+  PARABANK_URL: ${{ secrets.PARABANK_URL || 'http://localhost:8080/parabank' }}
+  PARABANK_API_URL: ${{ secrets.PARABANK_API_URL || 'http://localhost:8080/parabank/services' }}
+  # ── Database ────────────────────────────────────────────────
+  DB_HOST: ${{ secrets.DB_HOST || 'localhost' }}
+  DB_PORT: ${{ secrets.DB_PORT || '5432' }}
+  DB_NAME: ${{ secrets.DB_NAME || 'aegisqa_test' }}
+  DB_USER: ${{ secrets.DB_USER || 'aegisqa' }}
+  DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+  # ── Test Configuration ─────────────────────────────────────
+  NODE_ENV: ci
+  HEADLESS: 'true'
+  TEST_TIMEOUT: '60000'
+
+jobs:
+  ui-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      # ── Setup ────────────────────────────────────────────────
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+
+      - name: 🟢 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: |
+            package-lock.json
+            ui-automation/package-lock.json
+
+      - name: 📦 Install dependencies (root)
+        run: npm ci
+
+      - name: 📦 Install dependencies (ui-automation)
+        run: npm ci
+        working-directory: ui-automation
+
+      - name: 🎭 Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+        working-directory: ui-automation
+
+      # ── Pre-flight Checks ────────────────────────────────────
+      - name: 🔑 Validate required secrets
+        run: |
+          if [ -z "${{ secrets.PARABANK_URL }}" ]; then
+            echo "::warning::PARABANK_URL secret not set — using default localhost"
+          fi
+          if [ -z "${{ secrets.DB_PASSWORD }}" ]; then
+            echo "::error::DB_PASSWORD secret is required but not set"
+            exit 1
+          fi
+
+      - name: 🏥 Health-check — ParaBank availability
+        run: |
+          echo "Checking ParaBank at: $PARABANK_URL"
+          MAX_RETRIES=5
+          RETRY_DELAY=10
+          for i in $(seq 1 $MAX_RETRIES); do
+            HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "$PARABANK_URL" --connect-timeout 10 || echo "000")
+            if [ "$HTTP_CODE" -ge 200 ] && [ "$HTTP_CODE" -lt 400 ]; then
+              echo "✅ ParaBank is healthy (HTTP $HTTP_CODE)"
+              exit 0
+            fi
+            echo "⏳ Attempt $i/$MAX_RETRIES — HTTP $HTTP_CODE. Retrying in ${RETRY_DELAY}s..."
+            sleep $RETRY_DELAY
+          done
+          echo "::error::ParaBank is not reachable at $PARABANK_URL after $MAX_RETRIES attempts"
+          exit 1
+
+      # ── Test Execution ───────────────────────────────────────
+      - name: 🧪 Run Playwright tests
+        run: npx playwright test --reporter=list,allure-playwright
+        working-directory: ui-automation
+        env:
+          ALLURE_RESULTS_DIR: ./allure-results
+
+      # ── Reporting ────────────────────────────────────────────
+      - name: 📊 Upload Allure results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: allure-results-ui
+          path: ui-automation/allure-results/
+          retention-days: 30
+
+      - name: 📸 Upload Playwright traces
+        uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces
+          path: |
+            ui-automation/test-results/
+            ui-automation/screenshots/
+          retention-days: 7

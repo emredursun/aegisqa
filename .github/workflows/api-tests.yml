@@ -1,0 +1,107 @@
+name: 🔌 API Tests (REST Assured)
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'api-automation/**'
+      - '.github/workflows/api-tests.yml'
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - 'api-automation/**'
+  workflow_dispatch:
+
+# Cancel in-progress runs for the same branch
+concurrency:
+  group: api-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # ── Application URLs ───────────────────────────────────────
+  PARABANK_URL: ${{ secrets.PARABANK_URL || 'http://localhost:8080/parabank' }}
+  PARABANK_API_URL: ${{ secrets.PARABANK_API_URL || 'http://localhost:8080/parabank/services' }}
+  # ── Database ────────────────────────────────────────────────
+  DB_HOST: ${{ secrets.DB_HOST || 'localhost' }}
+  DB_PORT: ${{ secrets.DB_PORT || '5432' }}
+  DB_NAME: ${{ secrets.DB_NAME || 'aegisqa_test' }}
+  DB_USER: ${{ secrets.DB_USER || 'aegisqa' }}
+  DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+  # ── Test Configuration ─────────────────────────────────────
+  NODE_ENV: ci
+
+jobs:
+  api-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      # ── Setup ────────────────────────────────────────────────
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+
+      - name: ☕ Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      # ── Pre-flight Checks ────────────────────────────────────
+      - name: 🔑 Validate required secrets
+        run: |
+          if [ -z "${{ secrets.PARABANK_URL }}" ]; then
+            echo "::warning::PARABANK_URL secret not set — using default localhost"
+          fi
+          if [ -z "${{ secrets.DB_PASSWORD }}" ]; then
+            echo "::error::DB_PASSWORD secret is required but not set"
+            exit 1
+          fi
+
+      - name: 🏥 Health-check — ParaBank API availability
+        run: |
+          echo "Checking ParaBank API at: $PARABANK_API_URL"
+          MAX_RETRIES=5
+          RETRY_DELAY=10
+          for i in $(seq 1 $MAX_RETRIES); do
+            HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" \
+              "$PARABANK_API_URL/bank/customers/12345" \
+              -H "Accept: application/json" \
+              --connect-timeout 10 || echo "000")
+            # Any response (even 404) means the API is up
+            if [ "$HTTP_CODE" != "000" ]; then
+              echo "✅ ParaBank API is responding (HTTP $HTTP_CODE)"
+              exit 0
+            fi
+            echo "⏳ Attempt $i/$MAX_RETRIES — no response. Retrying in ${RETRY_DELAY}s..."
+            sleep $RETRY_DELAY
+          done
+          echo "::error::ParaBank API is not reachable at $PARABANK_API_URL after $MAX_RETRIES attempts"
+          exit 1
+
+      # ── Test Execution ───────────────────────────────────────
+      - name: 🧪 Run API tests
+        run: mvn clean test -Dallure.results.directory=target/allure-results
+        working-directory: api-automation
+
+      # ── Reporting ────────────────────────────────────────────
+      - name: 📊 Generate Allure report
+        run: mvn allure:report
+        working-directory: api-automation
+        if: always()
+
+      - name: 📊 Upload Allure results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: allure-results-api
+          path: api-automation/target/allure-results/
+          retention-days: 30
+
+      - name: 📋 Upload test reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: surefire-reports
+          path: api-automation/target/surefire-reports/
+          retention-days: 7
